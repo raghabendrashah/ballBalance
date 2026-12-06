@@ -133,24 +133,22 @@ const joyEl = document.getElementById('joystick');
 const knobEl = document.getElementById('knob');
 const canvas = renderer.domElement;
 
-canvas.addEventListener('pointerdown', (e) => {
+function stickStart(id, x, y) {
   if (state !== 'playing' || stick.id !== null) return;
-  e.preventDefault();
-  stick.id = e.pointerId;
-  stick.ox = e.clientX;
-  stick.oy = e.clientY;
+  stick.id = id;
+  stick.ox = x;
+  stick.oy = y;
   stick.x = stick.y = 0;
-  canvas.setPointerCapture(e.pointerId);
-  joyEl.style.left = `${e.clientX}px`;
-  joyEl.style.top = `${e.clientY}px`;
+  joyEl.style.left = `${x}px`;
+  joyEl.style.top = `${y}px`;
   knobEl.style.transform = '';
   joyEl.classList.add('show');
-});
+}
 
-canvas.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== stick.id) return;
-  let dx = e.clientX - stick.ox;
-  let dy = e.clientY - stick.oy;
+function stickMove(id, x, y) {
+  if (id !== stick.id) return;
+  let dx = x - stick.ox;
+  let dy = y - stick.oy;
   const dist = Math.hypot(dx, dy);
   if (dist > STICK_RADIUS) {
     dx *= STICK_RADIUS / dist;
@@ -159,16 +157,50 @@ canvas.addEventListener('pointermove', (e) => {
   stick.x = dx / STICK_RADIUS;
   stick.y = dy / STICK_RADIUS;
   knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
-});
+}
 
-function releaseStick(e) {
-  if (e && e.pointerId !== stick.id) return;
+function releaseStick(id) {
+  if (id !== undefined && id !== stick.id) return;
   stick.id = null;
   stick.x = stick.y = 0;
   joyEl.classList.remove('show');
 }
-canvas.addEventListener('pointerup', releaseStick);
-canvas.addEventListener('pointercancel', releaseStick);
+
+// Fingers: use touch events and preventDefault so mobile browsers (iOS Safari
+// especially) don't claim the drag as a scroll/zoom and cancel it.
+const touchOpts = { passive: false };
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  stickStart(`t${t.identifier}`, t.clientX, t.clientY);
+}, touchOpts);
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  for (const t of e.changedTouches) stickMove(`t${t.identifier}`, t.clientX, t.clientY);
+}, touchOpts);
+const onTouchEnd = (e) => {
+  e.preventDefault();
+  for (const t of e.changedTouches) releaseStick(`t${t.identifier}`);
+};
+canvas.addEventListener('touchend', onTouchEnd, touchOpts);
+canvas.addEventListener('touchcancel', onTouchEnd, touchOpts);
+
+// Mouse and pen: pointer events (touch is handled above).
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') return;
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  stickStart(`p${e.pointerId}`, e.clientX, e.clientY);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'touch') stickMove(`p${e.pointerId}`, e.clientX, e.clientY);
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (e.pointerType !== 'touch') releaseStick(`p${e.pointerId}`);
+});
+canvas.addEventListener('pointercancel', (e) => {
+  if (e.pointerType !== 'touch') releaseStick(`p${e.pointerId}`);
+});
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function readInput() {
