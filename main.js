@@ -120,7 +120,56 @@ window.addEventListener('keydown', (e) => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
-window.addEventListener('blur', () => keys.clear());
+window.addEventListener('blur', () => {
+  keys.clear();
+  releaseStick();
+});
+
+// Floating joystick: press anywhere (touch or mouse) and drag to roll.
+const STICK_RADIUS = 60;  // px the knob can travel from the centre
+const STICK_DEADZONE = 0.12;
+const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const joyEl = document.getElementById('joystick');
+const knobEl = document.getElementById('knob');
+const canvas = renderer.domElement;
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (state !== 'playing' || stick.id !== null) return;
+  e.preventDefault();
+  stick.id = e.pointerId;
+  stick.ox = e.clientX;
+  stick.oy = e.clientY;
+  stick.x = stick.y = 0;
+  canvas.setPointerCapture(e.pointerId);
+  joyEl.style.left = `${e.clientX}px`;
+  joyEl.style.top = `${e.clientY}px`;
+  knobEl.style.transform = '';
+  joyEl.classList.add('show');
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== stick.id) return;
+  let dx = e.clientX - stick.ox;
+  let dy = e.clientY - stick.oy;
+  const dist = Math.hypot(dx, dy);
+  if (dist > STICK_RADIUS) {
+    dx *= STICK_RADIUS / dist;
+    dy *= STICK_RADIUS / dist;
+  }
+  stick.x = dx / STICK_RADIUS;
+  stick.y = dy / STICK_RADIUS;
+  knobEl.style.transform = `translate(${dx}px, ${dy}px)`;
+});
+
+function releaseStick(e) {
+  if (e && e.pointerId !== stick.id) return;
+  stick.id = null;
+  stick.x = stick.y = 0;
+  joyEl.classList.remove('show');
+}
+canvas.addEventListener('pointerup', releaseStick);
+canvas.addEventListener('pointercancel', releaseStick);
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function readInput() {
   let x = 0, z = 0;
@@ -128,8 +177,13 @@ function readInput() {
   if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) z -= 1;
   if (keys.has('KeyS') || keys.has('ArrowDown')) z += 1;
-  const len = Math.hypot(x, z) || 1;
-  return { x: x / len, z: z / len };
+  if (x || z) {
+    const len = Math.hypot(x, z);
+    return { x: x / len, z: z / len };
+  }
+  // Joystick is analog: a small drag gives a gentle push. Screen-down = toward camera (+z).
+  if (Math.hypot(stick.x, stick.y) > STICK_DEADZONE) return { x: stick.x, z: stick.y };
+  return { x: 0, z: 0 };
 }
 
 // ---------------- UI ----------------
@@ -142,6 +196,10 @@ const ui = {
   button: document.getElementById('playBtn'),
 };
 ui.button.addEventListener('click', restart);
+document.getElementById('restartBtn').addEventListener('click', (e) => {
+  restart();
+  e.currentTarget.blur();
+});
 
 let state = 'menu'; // 'menu' | 'playing' | 'won'
 let elapsed = 0;
@@ -164,6 +222,7 @@ function respawn() {
 
 function win() {
   state = 'won';
+  releaseStick();
   ui.title.textContent = 'You made it!';
   ui.message.textContent = `Time: ${elapsed.toFixed(2)}s · Falls: ${falls}`;
   ui.button.textContent = 'Play again';

@@ -12,6 +12,8 @@ A simple 3D browser game built with [Three.js](https://threejs.org/). Roll the b
 | D / → | Roll right |
 | R | Restart |
 
+**Touch / mouse:** press anywhere on the screen and drag to roll. A joystick appears under your finger. The further you drag, the harder the ball rolls. The ↻ button in the top-right corner restarts.
+
 - Green platforms are checkpoints. If you fall, you respawn at the last one you touched.
 - The orange platform slides side to side, so time your crossing.
 - The track gets narrower as you go.
