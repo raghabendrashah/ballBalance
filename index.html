@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ball Balance</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="hud">
+    <div>Time <span id="time">0.00</span>s</div>
+    <div>Falls <span id="falls">0</span></div>
+  </div>
+
+  <div id="overlay" class="show">
+    <div class="panel">
+      <h1 id="title">Ball Balance</h1>
+      <p id="message">Roll the ball along the track to the golden goal. Don't fall off!</p>
+      <p class="keys">WASD / Arrow keys to roll &middot; R to restart</p>
+      <button id="playBtn">Play</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #87b5e0;
+}
+
+canvas {
+  display: block;
+}
+
+#hud {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 20px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(20, 24, 40, 0.55);
+  color: #fff;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+#hud span {
+  font-weight: 700;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 30, 0.45);
+}
+
+#overlay.show {
+  display: flex;
+}
+
+.panel {
+  max-width: 420px;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.panel h1 {
+  margin-bottom: 12px;
+  font-size: 32px;
+  color: #1f2a44;
+}
+
+.panel p {
+  margin-bottom: 10px;
+  color: #3b4660;
+  line-height: 1.5;
+}
+
+.panel .keys {
+  font-size: 14px;
+  color: #6b7590;
+}
+
+.panel button {
+  margin-top: 14px;
+  padding: 12px 36px;
+  border: none;
+  border-radius: 999px;
+  background: #e53935;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel button:hover {
+  background: #c62828;
+}
